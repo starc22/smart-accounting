@@ -10,4 +10,9 @@
         android:title="@string/action_filter"
         app:showAsAction="collapseActionView|ifRoom" />
 
+    <item
+        android:id="@+id/action_share_statement"
+        android:title="@string/action_share_statement"
+        app:showAsAction="never" />
+
 </menu>

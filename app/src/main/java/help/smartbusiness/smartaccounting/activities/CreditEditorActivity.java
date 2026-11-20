@@ -7,10 +7,11 @@ import android.widget.TextView;
 
 import androidx.fragment.app.DialogFragment;
 
-import com.rengwuxian.materialedittext.MaterialEditText;
+import com.rengwuxian.materialedittext.MaterialAutoCompleteTextView;
 
 import help.smartbusiness.smartaccounting.R;
 import help.smartbusiness.smartaccounting.utils.IndianCurrencyEditText;
+import help.smartbusiness.smartaccounting.utils.RemarksSuggester;
 import help.smartbusiness.smartaccounting.fragments.DatePickerFragment;
 import help.smartbusiness.smartaccounting.models.Credit;
 
@@ -21,13 +22,14 @@ public abstract class CreditEditorActivity extends SmartAccountingActivity {
 
     public TextView dateTextView;
     public IndianCurrencyEditText creditAmount;
-    public MaterialEditText creditRemarks;
+    public MaterialAutoCompleteTextView creditRemarks;
     public Button createCreditButton;
     public RadioGroup creditTypeGroup;
 
     public void setUpCreditFields() {
         creditAmount = (IndianCurrencyEditText) findViewById(R.id.create_credit_amount);
-        creditRemarks = (MaterialEditText) findViewById(R.id.create_credit_remarks);
+        creditRemarks = (MaterialAutoCompleteTextView) findViewById(R.id.create_credit_remarks);
+        RemarksSuggester.initSuggestions(this, creditRemarks);
         creditTypeGroup = (RadioGroup) findViewById(R.id.create_credit_type_group);
         createCreditButton = (Button) findViewById(R.id.credit_create);
         setUpDatePicker();

@@ -84,5 +84,48 @@
     <string name="transaction.delete.confirm.message">This person\'s account will be deleted.</string>
     <string name="customer.edit">Edit customer</string>
 
+    <!-- Reports -->
+    <string name="report_title">Generate Report</string>
+    <string name="report_filter_due">Min Due Amount (₹)</string>
+    <string name="report_filter_days">Days of Inactivity</string>
+    <string name="report_export_inactive">Export Inactive Debtors</string>
+    <string name="report_export_all">Export All Debtors</string>
+    <string name="report_export_never">Export Never Transacted</string>
+    <string name="report_csv_empty">No matching customers found</string>
+    <string name="report_csv_error">Error generating CSV</string>
+    <string name="report_filter_required">Enable at least one filter</string>
+    <string name="report_share_title">Share Report</string>
+    <string name="report_section_inactive">Inactive Debtors</string>
+    <string name="report_section_quick">Quick Exports</string>
+
+    <!-- Main screen summary -->
+    <string name="summary_format" formatted="false">₹%s owed • %d customers</string>
+    <string name="summary_empty">No outstanding dues</string>
+
+    <!-- Insights -->
+    <string name="action_insights">Insights</string>
+    <string name="insights_top_debtors">Who Owes You Most</string>
+    <string name="insights_top_creditors">Who You Owe Most</string>
+    <string name="insights_aging_title">Due Aging</string>
+    <string name="insights_aging_subtitle">How long outstanding dues have been sitting</string>
+    <string name="insights_aging_period">Period</string>
+    <string name="insights_aging_count">Customers</string>
+    <string name="insights_aging_total">Total Due</string>
+    <string name="insights_export_aging">Export Aging CSV</string>
+    <string name="insights_empty">Nothing to show</string>
+
+    <!-- Monthly report -->
+    <string name="report_section_monthly">Monthly Report</string>
+    <string name="report_export_monthly">Export Monthly CSV</string>
+    <string name="report_year_hint">Year (e.g. 2024)</string>
+    <string name="report_year_invalid">Enter a valid 4-digit year</string>
+
+    <!-- Sort toggle -->
+    <string name="action_reports">Reports</string>
+    <string name="action_sort_due">Sort: By Due ↓</string>
+    <string name="action_sort_activity">Sort: By Activity ↑</string>
+
+    <!-- Statement -->
+    <string name="action_share_statement">Share Statement</string>
 
 </resources>

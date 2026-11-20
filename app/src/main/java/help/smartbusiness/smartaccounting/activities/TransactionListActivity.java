@@ -7,6 +7,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Message;
+import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
@@ -14,6 +15,17 @@ import android.widget.AdapterView;
 import android.widget.ExpandableListView;
 import android.widget.SimpleCursorTreeAdapter;
 import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.core.content.FileProvider;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.OutputStreamWriter;
+import java.io.Writer;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
@@ -46,6 +58,7 @@ public class TransactionListActivity extends SmartAccountingActivity implements 
     private ExpandableListView mListView;
     private SimpleCursorTreeAdapter mAdapter;
     private long mCustomerId;
+    private String mCustomerName = "";
     private String filterFromDate, filterToDate;
 
     @Override
@@ -82,6 +95,9 @@ public class TransactionListActivity extends SmartAccountingActivity implements 
         switch (id) {
             case R.id.action_filter:
                 FilterTransaction.showDialog(this, mCustomerId);
+                break;
+            case R.id.action_share_statement:
+                shareStatement();
                 break;
         }
         return super.onOptionsItemSelected(item);
@@ -174,6 +190,7 @@ public class TransactionListActivity extends SmartAccountingActivity implements 
         public void onLoadFinished(Loader<Cursor> loader, Cursor data) {
             if (data != null && data.moveToNext()) {
                 Customer customer = Customer.fromCursor(data);
+                mCustomerName = customer.getName();
                 setTitle(customer.getFirstName() + "'s account");
                 if (isFiltered()) {
                     mTotalAmount.setVisibility(View.GONE);
@@ -196,6 +213,74 @@ public class TransactionListActivity extends SmartAccountingActivity implements 
 
     private boolean isFiltered() {
         return filterFromDate != null;
+    }
+
+    private void shareStatement() {
+        new Thread(() -> {
+            String sql = "SELECT amount, date, remarks, type"
+                    + " FROM ("
+                    + "  SELECT amount, date, remarks, type FROM calculated_purchases WHERE c_id = ?"
+                    + "  UNION ALL"
+                    + "  SELECT amount, date, remarks, type FROM credits WHERE c_id = ?"
+                    + " )"
+                    + " ORDER BY date DESC";
+            AccountingDbHelper helper = new AccountingDbHelper(this,
+                    AccountingDbHelper.DATABASE_NAME, null, AccountingDbHelper.DATABASE_VERSION);
+            Cursor cursor = helper.getReadableDatabase().rawQuery(sql,
+                    new String[]{String.valueOf(mCustomerId), String.valueOf(mCustomerId)});
+
+            File dir = getExternalFilesDir("reports");
+            if (dir == null) {
+                runOnUiThread(() -> Toast.makeText(this, R.string.report_csv_error, Toast.LENGTH_LONG).show());
+                cursor.close();
+                helper.close();
+                return;
+            }
+            dir.mkdirs();
+            String ts = new SimpleDateFormat("yyyyMMdd_HHmm", Locale.getDefault()).format(new Date());
+            String safeName = mCustomerName.replaceAll("[^a-zA-Z0-9]", "_");
+            File file = new File(dir, "statement_" + safeName + "_" + ts + ".csv");
+
+            try (Writer w = new OutputStreamWriter(new FileOutputStream(file), "UTF-8")) {
+                w.write("﻿");
+                w.write("\"Date\",\"Type\",\"Amount (Rs)\",\"Remarks\"\n");
+                while (cursor.moveToNext()) {
+                    String date = safe(cursor.getString(cursor.getColumnIndex("date")));
+                    String type = safe(cursor.getString(cursor.getColumnIndex("type")));
+                    double amount = cursor.getDouble(cursor.getColumnIndex("amount")) / 100.0;
+                    String remarks = safe(cursor.getString(cursor.getColumnIndex("remarks")));
+                    w.write(q(date) + "," + q(type) + ","
+                            + String.format(Locale.getDefault(), "%.2f", amount) + ","
+                            + q(remarks) + "\n");
+                }
+            } catch (Exception e) {
+                Log.e(TAG, "Statement CSV error", e);
+                runOnUiThread(() -> Toast.makeText(this, R.string.report_csv_error, Toast.LENGTH_LONG).show());
+                cursor.close();
+                helper.close();
+                return;
+            }
+            cursor.close();
+            helper.close();
+
+            Uri uri = FileProvider.getUriForFile(this, getPackageName() + ".fileprovider", file);
+            Intent intent = new Intent(Intent.ACTION_SEND);
+            intent.setType("text/csv");
+            intent.putExtra(Intent.EXTRA_STREAM, uri);
+            intent.putExtra(Intent.EXTRA_SUBJECT, mCustomerName + " – Statement");
+            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            runOnUiThread(() -> startActivity(Intent.createChooser(intent,
+                    getString(R.string.action_share_statement))));
+        }).start();
+    }
+
+    private static String q(String val) {
+        if (val == null) val = "";
+        return "\"" + val.replace("\"", "\"\"") + "\"";
+    }
+
+    private static String safe(String val) {
+        return val == null ? "" : val;
     }
 
     private void setUpFabs(final Customer customer) {

@@ -43,6 +43,7 @@ public class AccountingProvider extends ContentProvider {
     public static final int CUSTOMER_PURCHASE_ID_PURCHASE_ITEMS = 112;
     public static final int CUSTOMER_PURCHASE_PURCHASE_ITEMS_ID = 113;
     public static final int CUSTOMER_PURCHASE_PURCHASE_ITEMS_RAW = 114;
+    public static final int CUSTOMER_ACTIVITY = 115;
 
 
     public static final String CUSTOMERS_BASE_PATH = "customers";
@@ -55,6 +56,8 @@ public class AccountingProvider extends ContentProvider {
 
     public static final String CUSTOMER_CONTENT_URI = "content://"
             + AUTHORITY + "/" + CUSTOMERS_BASE_PATH;
+    public static final String CUSTOMER_ACTIVITY_CONTENT_URI = "content://"
+            + AUTHORITY + "/" + CUSTOMERS_BASE_PATH + "/activity";
     public static final String PURCHASE_CONTENT_URI = "content://"
             + AUTHORITY + "/" + PURCHASES_BASE_PATH;
 
@@ -87,6 +90,7 @@ public class AccountingProvider extends ContentProvider {
         mUriMatcher.addURI(AUTHORITY, "customers/purchases/#/purchase_items", CUSTOMER_PURCHASE_ID_PURCHASE_ITEMS);
         mUriMatcher.addURI(AUTHORITY, "customers/purchases/purchase_items/#", CUSTOMER_PURCHASE_PURCHASE_ITEMS_ID);
         mUriMatcher.addURI(AUTHORITY, "customers/purchases/purchase_items/raw", CUSTOMER_PURCHASE_PURCHASE_ITEMS_RAW);
+        mUriMatcher.addURI(AUTHORITY, "customers/activity", CUSTOMER_ACTIVITY);
 
     }
 
@@ -176,6 +180,10 @@ public class AccountingProvider extends ContentProvider {
             case CUSTOMER_PURCHASE_PURCHASE_ITEMS_RAW:
                 builder.setTables(AccountingDbHelper.TABLE_PURCHASE_ITEMS);
                 groupBy = AccountingDbHelper.PI_COL_NAME;
+                break;
+
+            case CUSTOMER_ACTIVITY:
+                builder.setTables(AccountingDbHelper.CUSTOMER_ACTIVITY_VIEW);
                 break;
 
             default:

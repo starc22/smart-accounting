@@ -13,7 +13,6 @@ import android.widget.TextView;
 import androidx.fragment.app.DialogFragment;
 
 import com.rengwuxian.materialedittext.MaterialAutoCompleteTextView;
-import com.rengwuxian.materialedittext.MaterialEditText;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -22,6 +21,7 @@ import help.smartbusiness.smartaccounting.R;
 import help.smartbusiness.smartaccounting.utils.DecimalFormatterEditText;
 import help.smartbusiness.smartaccounting.utils.IndianCurrencyEditText;
 import help.smartbusiness.smartaccounting.utils.PurchaseItemNameSuggester;
+import help.smartbusiness.smartaccounting.utils.RemarksSuggester;
 import help.smartbusiness.smartaccounting.utils.Utils;
 import help.smartbusiness.smartaccounting.fragments.DatePickerFragment;
 import help.smartbusiness.smartaccounting.models.Purchase;
@@ -36,7 +36,7 @@ public abstract class PurchaseEditorActivity extends SmartAccountingActivity {
 
     public TextView purchaseDate;
     public IndianCurrencyEditText purchaseTotal;
-    public MaterialEditText purchaseRemarks;
+    public MaterialAutoCompleteTextView purchaseRemarks;
     public Button createPurchaseButton;
     public LinearLayout purchaseItemWrapper, defaultPurchaseItem;
     public RadioGroup purchaseTypeGroup;
@@ -45,7 +45,8 @@ public abstract class PurchaseEditorActivity extends SmartAccountingActivity {
     public void setUpPurchaseFields() {
         totalsEditTexts = new HashMap<>();
         purchaseTotal = (IndianCurrencyEditText) findViewById(R.id.create_purchase_total);
-        purchaseRemarks = (MaterialEditText) findViewById(R.id.create_purchase_remarks);
+        purchaseRemarks = (MaterialAutoCompleteTextView) findViewById(R.id.create_purchase_remarks);
+        RemarksSuggester.initSuggestions(this, purchaseRemarks);
         purchaseTypeGroup = (RadioGroup) findViewById(R.id.create_purchase_type_group);
         createPurchaseButton = (Button) findViewById(R.id.purchase_create);
         setUpDatePicker();

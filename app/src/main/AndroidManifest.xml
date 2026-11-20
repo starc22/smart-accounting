@@ -2,6 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="com.google.android.gms.permission.AD_ID" />
@@ -95,12 +96,34 @@
             android:label="@string/customer.edit"
             android:parentActivityName=".activities.TransactionListActivity" />
 
+        <activity
+            android:name=".activities.InsightsActivity"
+            android:label="@string/action_insights"
+            android:parentActivityName=".activities.MainActivity"
+            android:screenOrientation="portrait" />
+
+        <activity
+            android:name=".activities.ReportActivity"
+            android:label="@string/report_title"
+            android:parentActivityName=".activities.MainActivity"
+            android:screenOrientation="portrait" />
+
         <service
             android:name=".services.ExportDbService"
             android:exported="false" />
         <service
             android:name=".services.ImportDbService"
             android:exported="false" />
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_provider_paths" />
+        </provider>
 
     </application>
 

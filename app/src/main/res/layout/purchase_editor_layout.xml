@@ -102,7 +102,7 @@
 
     </LinearLayout>
 
-    <com.rengwuxian.materialedittext.MaterialEditText
+    <com.rengwuxian.materialedittext.MaterialAutoCompleteTextView
         android:id="@+id/create_purchase_remarks"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

@@ -27,7 +27,7 @@ public class AccountingDbHelper extends SQLiteOpenHelper {
 
     public static final String TAG = AccountingDbHelper.class.getCanonicalName();
     public static final String DATABASE_NAME = "accounting";
-    public static final int DATABASE_VERSION = 3;
+    public static final int DATABASE_VERSION = 4;
 
     public static final String ID = "_id";
 
@@ -168,6 +168,9 @@ public class AccountingDbHelper extends SQLiteOpenHelper {
             + " AND " + TABLE_CREDIT + "." + CREDIT_COL_TYPE + " = '" + CREDIT_TYPE_DEBIT + "' "
             + " GROUP BY " + TABLE_CUSTOMER + "." + ID;
 
+    public static final String CUSTOMER_ACTIVITY_VIEW = "customer_activity";
+    public static final String CAV_LAST_ACTIVITY = "last_activity";
+
     public static final String CUSTOMER_DUE_VIEW = "customer_dues";
     public static final String CDV_DUE = "due";
     public static final String CREATE_VIEW_CUSTOMER_DUE = "create view " + CUSTOMER_DUE_VIEW
@@ -200,6 +203,19 @@ public class AccountingDbHelper extends SQLiteOpenHelper {
             + ") total_credit "
             + " ON total_dues." + ID + " = " + " total_credit." + ID;
 
+    public static final String CREATE_VIEW_CUSTOMER_ACTIVITY = "create view " + CUSTOMER_ACTIVITY_VIEW
+            + " AS "
+            + " SELECT cdv." + ID + ", cdv." + CUSTOMERS_COL_NAME + ", cdv." + CUSTOMERS_COL_ADDRESS
+            + ", cdv." + CDV_DUE + ","
+            + " COALESCE(MAX(t." + PURCHASE_COL_DATE + "), '') AS " + CAV_LAST_ACTIVITY
+            + " FROM " + CUSTOMER_DUE_VIEW + " cdv"
+            + " LEFT JOIN ("
+            + " SELECT " + PURCHASE_COL_CUSTOMER_ID + ", " + PURCHASE_COL_DATE + " FROM " + TABLE_PURCHASE
+            + " UNION ALL"
+            + " SELECT " + CREDIT_COL_CUSTOMER_ID + ", " + CREDIT_COL_DATE + " FROM " + TABLE_CREDIT
+            + " ) t ON cdv." + ID + " = t." + PURCHASE_COL_CUSTOMER_ID
+            + " GROUP BY cdv." + ID;
+
     private Context mContext;
 
     public AccountingDbHelper(Context context, String name, SQLiteDatabase.CursorFactory factory, int version) {
@@ -224,6 +240,7 @@ public class AccountingDbHelper extends SQLiteOpenHelper {
         sqLiteDatabase.execSQL(CREATE_VIEW_TOTAL_CUSTOMER_DEBITS);
 
         sqLiteDatabase.execSQL(CREATE_VIEW_CUSTOMER_DUE);
+        sqLiteDatabase.execSQL(CREATE_VIEW_CUSTOMER_ACTIVITY);
 
         onUpgrade(sqLiteDatabase, 1, DATABASE_VERSION);
     }

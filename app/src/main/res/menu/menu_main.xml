@@ -5,10 +5,9 @@
 
     <item
         android:id="@+id/action_search"
-        android:icon="@android:drawable/ic_menu_search"
         android:title="@string/action_search"
         app:actionViewClass="androidx.appcompat.widget.SearchView"
-        app:showAsAction="collapseActionView|ifRoom" />
+        app:showAsAction="always" />
 
     <item
         android:id="@+id/action_import"
@@ -18,6 +17,21 @@
     <item
         android:id="@+id/action_export"
         android:title="@string/action_export"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_sort"
+        android:title="@string/action_sort_activity"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_insights"
+        android:title="@string/action_insights"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_reports"
+        android:title="@string/action_reports"
         app:showAsAction="never" />
 
     <item
