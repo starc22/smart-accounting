@@ -52,7 +52,7 @@ public class ReportActivity extends SmartAccountingActivity {
     public static final String PREF_DUE_AMOUNT = "report.filter.due.amount";
     public static final String PREF_DAYS_ENABLED = "report.filter.days.enabled";
     public static final String PREF_DAYS_COUNT = "report.filter.days.count";
-    public static final int DEFAULT_DAYS = 7;
+    public static final int DEFAULT_DAYS = 30;
 
     private CheckBox mDueCheckbox, mDaysCheckbox;
     private EditText mDueAmount, mDaysCount;

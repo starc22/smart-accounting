@@ -29,6 +29,7 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.OutputStreamWriter;
 import java.io.Writer;
+import java.text.NumberFormat;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -37,12 +38,16 @@ import java.util.List;
 import java.util.Locale;
 
 import help.smartbusiness.smartaccounting.R;
+import help.smartbusiness.smartaccounting.SmartAccounting;
 import help.smartbusiness.smartaccounting.db.AccountingDbHelper;
 
 public class InsightsActivity extends SmartAccountingActivity {
 
     private static final String TAG = InsightsActivity.class.getSimpleName();
-    private static final int TOP_N = 10;
+    private static final int TOP_N = 7;
+
+    /** Whole rupees with Indian digit grouping, e.g. ₹5,00,000. Used on the UI thread only. */
+    private final NumberFormat mRupees = createRupeeFormat();
 
     private LinearLayout mTopDebtorsContainer;
     private LinearLayout mTopCreditorsContainer;
@@ -103,10 +108,12 @@ public class InsightsActivity extends SmartAccountingActivity {
         new Thread(() -> {
             List<CustomerRow> debtors  = queryTopRows(true);
             List<CustomerRow> creditors = queryTopRows(false);
+            double[] debtorTotals   = queryTotals(true);
+            double[] creditorTotals = queryTotals(false);
             List<AgingRow>    aging    = queryAging();
             runOnUiThread(() -> {
-                populateCustomerList(mTopDebtorsContainer, mTopDebtorsEmpty, debtors, true);
-                populateCustomerList(mTopCreditorsContainer, mTopCreditorsEmpty, creditors, false);
+                populateCustomerList(mTopDebtorsContainer, mTopDebtorsEmpty, debtors, debtorTotals, true);
+                populateCustomerList(mTopCreditorsContainer, mTopCreditorsEmpty, creditors, creditorTotals, false);
                 populateAgingTable(aging);
             });
         }).start();
@@ -129,6 +136,21 @@ public class InsightsActivity extends SmartAccountingActivity {
         }
         c.close();
         return list;
+    }
+
+    /** @return {number of customers, total due in paise} over all debtors or all creditors. */
+    private double[] queryTotals(boolean debtors) {
+        String sql = "SELECT COUNT(*), COALESCE(SUM(due), 0)"
+                + " FROM " + AccountingDbHelper.CUSTOMER_ACTIVITY_VIEW
+                + (debtors ? " WHERE due > 0" : " WHERE due < 0");
+        Cursor c = mDbHelper.getReadableDatabase().rawQuery(sql, null);
+        double[] totals = {0, 0};
+        if (c.moveToFirst()) {
+            totals[0] = c.getInt(0);
+            totals[1] = c.getDouble(1);
+        }
+        c.close();
+        return totals;
     }
 
     private List<AgingRow> queryAging() {
@@ -170,17 +192,29 @@ public class InsightsActivity extends SmartAccountingActivity {
     // -------------------------------------------------------------------------
 
     private void populateCustomerList(LinearLayout container, TextView emptyView,
-                                      List<CustomerRow> rows, boolean positiveIsGood) {
+                                      List<CustomerRow> rows, double[] totals,
+                                      boolean positiveIsGood) {
         container.removeAllViews();
         if (rows.isEmpty()) {
             emptyView.setVisibility(View.VISIBLE);
             return;
         }
         emptyView.setVisibility(View.GONE);
+        double shownDue = 0;
         for (int i = 0; i < rows.size(); i++) {
             CustomerRow row = rows.get(i);
+            shownDue += row.due;
             View v = buildCustomerRowView(i + 1, row, positiveIsGood);
             container.addView(v);
+        }
+        int moreCount = (int) totals[0] - rows.size();
+        if (moreCount > 0) {
+            double moreRupees = Math.abs(totals[1] - shownDue) / 100.0;
+            TextView moreTv = new TextView(this);
+            moreTv.setText(getString(R.string.insights_more_format, moreCount, mRupees.format(moreRupees)));
+            moreTv.setTextAppearance(this, android.R.style.TextAppearance_Small);
+            moreTv.setPadding(dp(32), dp(8), 0, 0);
+            container.addView(moreTv);
         }
     }
 
@@ -207,7 +241,7 @@ public class InsightsActivity extends SmartAccountingActivity {
         // Amount
         double absAmount = Math.abs(row.due) / 100.0;
         TextView amtTv = new TextView(this);
-        amtTv.setText(String.format(Locale.getDefault(), "₹%.0f", absAmount));
+        amtTv.setText(mRupees.format(absAmount));
         amtTv.setGravity(Gravity.END);
         amtTv.setTypeface(null, Typeface.BOLD);
         amtTv.setTextColor(positiveIsGood ? Color.parseColor("#C62828") : Color.parseColor("#1565C0"));
@@ -265,7 +299,7 @@ public class InsightsActivity extends SmartAccountingActivity {
 
             TextView totalTv = new TextView(this);
             double rupees = row.totalDue / 100.0;
-            totalTv.setText(String.format(Locale.getDefault(), "₹%.0f", rupees));
+            totalTv.setText(mRupees.format(rupees));
             totalTv.setGravity(Gravity.END);
             totalTv.setTypeface(null, Typeface.BOLD);
             totalTv.setTextColor(Color.parseColor("#C62828"));
@@ -360,6 +394,13 @@ public class InsightsActivity extends SmartAccountingActivity {
 
     private int dp(int dp) {
         return Math.round(dp * getResources().getDisplayMetrics().density);
+    }
+
+    private static NumberFormat createRupeeFormat() {
+        NumberFormat format = NumberFormat.getCurrencyInstance(SmartAccounting.getAppLocale());
+        format.setMinimumFractionDigits(0);
+        format.setMaximumFractionDigits(0);
+        return format;
     }
 
     private static String q(String val) {

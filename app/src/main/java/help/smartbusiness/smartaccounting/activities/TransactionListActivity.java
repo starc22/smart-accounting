@@ -253,6 +253,15 @@ public class TransactionListActivity extends SmartAccountingActivity implements 
                             + String.format(Locale.getDefault(), "%.2f", amount) + ","
                             + q(remarks) + "\n");
                 }
+                double balance = queryBalance(helper) / 100.0;
+                String today = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
+                int balanceNote = balance > 0 ? R.string.statement_to_be_paid_by_customer
+                        : balance < 0 ? R.string.statement_to_be_paid_to_customer
+                        : R.string.statement_settled;
+                w.write("\n");
+                w.write(q(today) + "," + q(getString(R.string.statement_closing_balance)) + ","
+                        + String.format(Locale.getDefault(), "%.2f", Math.abs(balance)) + ","
+                        + q(getString(balanceNote)) + "\n");
             } catch (Exception e) {
                 Log.e(TAG, "Statement CSV error", e);
                 runOnUiThread(() -> Toast.makeText(this, R.string.report_csv_error, Toast.LENGTH_LONG).show());
@@ -281,6 +290,17 @@ public class TransactionListActivity extends SmartAccountingActivity implements 
 
     private static String safe(String val) {
         return val == null ? "" : val;
+    }
+
+    /** The customer's current balance in paise: positive when the customer owes money. */
+    private double queryBalance(AccountingDbHelper helper) {
+        Cursor c = helper.getReadableDatabase().rawQuery(
+                "SELECT " + AccountingDbHelper.CDV_DUE + " FROM " + AccountingDbHelper.CUSTOMER_DUE_VIEW
+                        + " WHERE " + AccountingDbHelper.ID + " = ?",
+                new String[]{String.valueOf(mCustomerId)});
+        double due = c.moveToFirst() ? c.getDouble(0) : 0;
+        c.close();
+        return due;
     }
 
     private void setUpFabs(final Customer customer) {
