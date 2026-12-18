@@ -113,7 +113,6 @@
     <string name="insights_aging_total">Total Due</string>
     <string name="insights_export_aging">Export Aging CSV</string>
     <string name="insights_empty">Nothing to show</string>
-    <string name="insights_more_format">+%1$d more · %2$s</string>
     <string name="statement_closing_balance">Closing balance</string>
     <string name="statement_to_be_paid_by_customer">To be paid by customer</string>
     <string name="statement_to_be_paid_to_customer">To be paid to customer</string>

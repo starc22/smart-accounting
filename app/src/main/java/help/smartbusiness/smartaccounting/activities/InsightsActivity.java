@@ -108,12 +108,10 @@ public class InsightsActivity extends SmartAccountingActivity {
         new Thread(() -> {
             List<CustomerRow> debtors  = queryTopRows(true);
             List<CustomerRow> creditors = queryTopRows(false);
-            double[] debtorTotals   = queryTotals(true);
-            double[] creditorTotals = queryTotals(false);
             List<AgingRow>    aging    = queryAging();
             runOnUiThread(() -> {
-                populateCustomerList(mTopDebtorsContainer, mTopDebtorsEmpty, debtors, debtorTotals, true);
-                populateCustomerList(mTopCreditorsContainer, mTopCreditorsEmpty, creditors, creditorTotals, false);
+                populateCustomerList(mTopDebtorsContainer, mTopDebtorsEmpty, debtors, true);
+                populateCustomerList(mTopCreditorsContainer, mTopCreditorsEmpty, creditors, false);
                 populateAgingTable(aging);
             });
         }).start();
@@ -136,21 +134,6 @@ public class InsightsActivity extends SmartAccountingActivity {
         }
         c.close();
         return list;
-    }
-
-    /** @return {number of customers, total due in paise} over all debtors or all creditors. */
-    private double[] queryTotals(boolean debtors) {
-        String sql = "SELECT COUNT(*), COALESCE(SUM(due), 0)"
-                + " FROM " + AccountingDbHelper.CUSTOMER_ACTIVITY_VIEW
-                + (debtors ? " WHERE due > 0" : " WHERE due < 0");
-        Cursor c = mDbHelper.getReadableDatabase().rawQuery(sql, null);
-        double[] totals = {0, 0};
-        if (c.moveToFirst()) {
-            totals[0] = c.getInt(0);
-            totals[1] = c.getDouble(1);
-        }
-        c.close();
-        return totals;
     }
 
     private List<AgingRow> queryAging() {
@@ -192,29 +175,17 @@ public class InsightsActivity extends SmartAccountingActivity {
     // -------------------------------------------------------------------------
 
     private void populateCustomerList(LinearLayout container, TextView emptyView,
-                                      List<CustomerRow> rows, double[] totals,
-                                      boolean positiveIsGood) {
+                                      List<CustomerRow> rows, boolean positiveIsGood) {
         container.removeAllViews();
         if (rows.isEmpty()) {
             emptyView.setVisibility(View.VISIBLE);
             return;
         }
         emptyView.setVisibility(View.GONE);
-        double shownDue = 0;
         for (int i = 0; i < rows.size(); i++) {
             CustomerRow row = rows.get(i);
-            shownDue += row.due;
             View v = buildCustomerRowView(i + 1, row, positiveIsGood);
             container.addView(v);
-        }
-        int moreCount = (int) totals[0] - rows.size();
-        if (moreCount > 0) {
-            double moreRupees = Math.abs(totals[1] - shownDue) / 100.0;
-            TextView moreTv = new TextView(this);
-            moreTv.setText(getString(R.string.insights_more_format, moreCount, mRupees.format(moreRupees)));
-            moreTv.setTextAppearance(this, android.R.style.TextAppearance_Small);
-            moreTv.setPadding(dp(32), dp(8), 0, 0);
-            container.addView(moreTv);
         }
     }
 
