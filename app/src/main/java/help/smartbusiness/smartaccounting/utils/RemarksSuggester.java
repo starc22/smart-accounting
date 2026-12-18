@@ -14,9 +14,11 @@ import android.database.Cursor;
 
 /**
  * Populates a MaterialAutoCompleteTextView with the most-used remarks
- * across all purchases and credits (union, grouped by count desc, top 20).
+ * across all purchases and credits (union, grouped by count desc, top 5).
  */
 public class RemarksSuggester {
+
+    private static final int MAX_SUGGESTIONS = 5;
 
     private RemarksSuggester() {}
 
@@ -46,7 +48,7 @@ public class RemarksSuggester {
                 + " )"
                 + " GROUP BY remarks"
                 + " ORDER BY COUNT(*) DESC"
-                + " LIMIT 20";
+                + " LIMIT " + MAX_SUGGESTIONS;
         AccountingDbHelper helper = new AccountingDbHelper(
                 context, AccountingDbHelper.DATABASE_NAME, null, AccountingDbHelper.DATABASE_VERSION);
         Cursor c = helper.getReadableDatabase().rawQuery(sql, null);
